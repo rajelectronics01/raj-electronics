@@ -244,6 +244,11 @@ export default function RootLayout({
             `,
           }}
         />
+        {/* Google Tag Manager */}
+        <Script
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5CFL3XB2"
+        />
         {/* Meta Pixel Code */}
         <Script
           id="meta-pixel"
