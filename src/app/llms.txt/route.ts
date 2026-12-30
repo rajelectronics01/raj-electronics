@@ -1,5 +1,6 @@
 import { getProducts } from '@/lib/products';
-import { SITE_URL, STORE, CATEGORY_SEO, categorySlugFor, formatINR, plainText } from '@/lib/seo';
+import { SITE_URL, STORE, CATEGORY_SEO, categorySlugFor, formatINR } from '@/lib/seo';
+import { getProductDetails } from '@/lib/product-details';
 import type { Product } from '@/types';
 
 // /llms.txt — a plain-text profile of the store for AI assistants (GEO).
@@ -24,9 +25,10 @@ export async function GET() {
         .filter(([slug]) => slug !== 'all')
         .map(([slug, seo]) => {
             const items = byCategory.get(slug) ?? [];
-            const lines = items.slice(0, 40).map((p) =>
-                `- [${plainText(p.name, 200)}](${SITE_URL}/product/${p.slug}): ${p.brand}, ${formatINR(p.price)}${p.inStock === false ? ' (currently out of stock)' : ''}`
-            );
+            const lines = items.slice(0, 40).map((p) => {
+                const d = getProductDetails(p);
+                return `- [${d.name}](${SITE_URL}/product/${p.slug}): ${formatINR(p.price)}${d.inStock ? '' : ' (currently out of stock)'}. ${d.summary}`;
+            });
             return [
                 `## ${seo.h1}`,
                 '',

@@ -1,11 +1,13 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { getProductBySlug, getProductsByCategory } from '@/lib/products';
 import { Metadata } from 'next';
-import ProductPageClient from '../_components/ProductPageClient';
+import { getProductBySlug, getProductsByCategory } from '@/lib/products';
+import { getProductDetails, pickSimilar } from '@/lib/product-details';
 import {
-    SITE_URL, STORE, STORE_ID, CATEGORY_SEO, formatINR, absoluteUrl, plainText,
-    categorySlugFor, breadcrumbJsonLd, jsonLdString,
+    SITE_URL, STORE, STORE_ID, formatINR, absoluteUrl,
+    breadcrumbJsonLd, faqJsonLd, jsonLdString,
 } from '@/lib/seo';
+import ProductView from '../_components/ProductView';
 
 export const revalidate = 3600;
 
@@ -13,103 +15,87 @@ interface Props {
     params: Promise<{ slug: string }>;
 }
 
+// Shared by generateMetadata and the page, so each render queries once.
+const loadProduct = cache(getProductBySlug);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const product = await getProductBySlug(slug);
+    const product = await loadProduct(slug);
 
     if (!product) {
         return { title: 'Product Not Found | Raj Electronics Secunderabad' };
     }
 
-    const discount = product.originalPrice && product.originalPrice > product.price
-        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-        : 0;
-
-    const name = plainText(product.name, 200);
-    const fullName = name.toLowerCase().includes(product.brand.toLowerCase())
-        ? name
-        : `${product.brand} ${name}`;
-    const priceText = formatINR(product.price);
-    const offerText = discount > 0 ? ` (${discount}% off MRP ${formatINR(product.originalPrice!)})` : '';
-    const title = `${fullName} Price in Hyderabad – ${priceText} | Raj Electronics`;
-    const description = `Buy ${fullName} for ${priceText}${offerText} at Raj Electronics, RP Road, Secunderabad — authorized ${product.brand} dealer since ${STORE.foundingYear}. ${product.inStock === false ? 'Call for availability.' : 'In stock.'} GST invoice, delivery across Hyderabad. Call ${STORE.phoneDisplay}.`;
+    const d = getProductDetails(product);
+    const price = formatINR(product.price);
+    const title = `${d.name} Price in Hyderabad | Raj Electronics`;
+    const description = `${d.name} at ${price}${d.discount > 0 ? ` (${d.discount}% off MRP)` : ''} from Raj Electronics, RP Road, Secunderabad. ${d.inStock ? 'In stock, with' : 'Call for availability.'} Hyderabad delivery and GST invoice. Call ${STORE.phoneDisplay}.`;
     const url = `${SITE_URL}/product/${slug}`;
+    const image = product.images[0] ? absoluteUrl(product.images[0]) : undefined;
 
     return {
         title,
         description,
-        keywords: `${fullName}, ${fullName} price, ${fullName} price in Hyderabad, ${fullName} price in Secunderabad, ${product.brand} ${product.category} price Hyderabad, buy ${product.brand} ${product.category} Secunderabad, ${product.brand} dealer RP Road, authorized ${product.brand} dealer Hyderabad, ${product.category} shop Secunderabad`,
+        keywords: d.keywords,
         openGraph: {
             title,
             description,
             url,
             siteName: STORE.name,
-            images: product.images[0] ? [{ url: absoluteUrl(product.images[0]), alt: `${fullName} – Raj Electronics Secunderabad` }] : [],
+            images: image ? [{ url: image, alt: d.name }] : [],
             locale: 'en_IN',
             type: 'website',
         },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-            images: product.images[0] ? [absoluteUrl(product.images[0])] : [],
-        },
+        twitter: { card: 'summary_large_image', title, description, images: image ? [image] : [] },
         alternates: { canonical: url },
     };
 }
 
-export default async function ProductPage(props: Props) {
-    const params = await props.params;
-    const product = await getProductBySlug(params.slug);
+export default async function ProductPage({ params }: Props) {
+    const { slug } = await params;
+    const product = await loadProduct(slug);
 
     if (!product) {
         notFound();
     }
 
-    const relatedProducts = (await getProductsByCategory(product.category))
-        .filter(p => p.id !== product.id)
-        .slice(0, 4);
-
+    const details = getProductDetails(product);
+    const similar = pickSimilar(product, await getProductsByCategory(product.category), 4);
     const url = `${SITE_URL}/product/${product.slug}`;
-    const categorySlug = categorySlugFor(product.category);
-    const categorySeo = CATEGORY_SEO[categorySlug];
-    const description = plainText(product.description, 500)
-        || `${product.brand} ${product.name} available at Raj Electronics, Secunderabad.`;
 
     const jsonLd = [
         {
-            "@context": "https://schema.org",
-            "@type": "Product",
-            "@id": `${url}#product`,
-            "name": plainText(product.name, 200),
-            "url": url,
-            "image": (product.images || []).map(absoluteUrl),
-            "description": description,
-            "sku": product.id,
-            "category": product.category,
-            "brand": { "@type": "Brand", "name": product.brand },
-            ...(Array.isArray(product.features) && product.features.length > 0 && {
-                "additionalProperty": product.features.slice(0, 15).map((f: string) => ({
-                    "@type": "PropertyValue",
-                    "name": "Feature",
-                    "value": plainText(f, 150),
-                })),
-            }),
-            "offers": {
-                "@type": "Offer",
-                "url": url,
-                "priceCurrency": "INR",
-                "price": product.price,
-                "itemCondition": "https://schema.org/NewCondition",
-                "availability": product.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-                "seller": { "@type": "ElectronicsStore", "@id": STORE_ID, "name": STORE.name },
-            }
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            '@id': `${url}#product`,
+            name: details.name,
+            url,
+            image: (product.images || []).map(absoluteUrl),
+            description: details.summary,
+            sku: product.id,
+            ...(details.model && { model: details.model }),
+            category: details.categoryLabel,
+            brand: { '@type': 'Brand', name: product.brand },
+            additionalProperty: details.specs
+                .filter((s) => s.label !== 'Brand' && s.label !== 'Model')
+                .map((s) => ({ '@type': 'PropertyValue', name: s.label, value: s.value })),
+            offers: {
+                '@type': 'Offer',
+                url,
+                priceCurrency: 'INR',
+                price: product.price,
+                itemCondition: 'https://schema.org/NewCondition',
+                availability: details.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                areaServed: STORE.areasServed.map((name) => ({ '@type': 'Place', name })),
+                seller: { '@type': 'ElectronicsStore', '@id': STORE_ID, name: STORE.name },
+            },
         },
         breadcrumbJsonLd([
             { name: 'Home', path: '/' },
-            { name: categorySeo?.h1 ?? product.category, path: `/category/${categorySlug}` },
-            { name: product.name, path: `/product/${product.slug}` },
+            { name: details.categoryLabel, path: `/category/${details.categorySlug}` },
+            { name: details.name, path: `/product/${product.slug}` },
         ]),
+        faqJsonLd(details.faqs),
     ];
 
     return (
@@ -118,7 +104,7 @@ export default async function ProductPage(props: Props) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
             />
-            <ProductPageClient product={product} relatedProducts={relatedProducts} />
+            <ProductView product={product} details={details} similar={similar} />
         </>
     );
 }

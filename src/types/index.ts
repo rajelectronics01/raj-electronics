@@ -11,6 +11,7 @@ export interface Product {
     isFeatured?: boolean;
     inStock?: boolean;
     description?: string;
+    seoKeywords?: string | null;
 }
 
 export type Category = 
