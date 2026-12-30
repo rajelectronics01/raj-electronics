@@ -1,19 +1,19 @@
 .heroWrapper {
   position: relative;
   width: 100%;
-  max-width: 1920px;
-  margin: 0 auto;
   overflow: hidden;
+  touch-action: pan-y pinch-zoom; /* a sideways swipe changes the banner, not the browser page */
   background-color: #f1f5f9;
 }
 
-/* Aspect ratio for the banner based on references (approx 3.5:1 width-to-height for desktop) */
+/* The banner fills the first screen: the window less the header above it
+   (116px on desktop, 112px on phones). */
 .sliderContainer {
   position: relative;
   width: 100%;
-  /* Standard ultra-wide banner aspect ratio */
-  aspect-ratio: 1920 / 500;
-  min-height: 250px;
+  height: calc(100vh - 116px);
+  height: calc(100svh - 116px);
+  min-height: 420px;
 }
 
 .slideTrack {
@@ -31,10 +31,28 @@
   text-decoration: none;
 }
 
+.extension { position: absolute; inset: -30px; filter: blur(14px); }
+
+.above, .below { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
+.above { top: 0; }
+.below { bottom: 0; }
+
+/* Each half shows only a 2% sliver of the picture, just inside its edge (some
+   banners have a printed outline on the very edge). */
+.extension img { position: absolute; left: 0; width: 100%; height: 5000%; max-width: none; object-fit: fill; }
+.above img { top: -100%; }
+.below img { bottom: -100%; }
+
 .slideImage {
-  object-fit: cover; /* Cover ensures it fills without stretching */
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(to bottom, transparent 1%, #000 6%, #000 94%, transparent 99%);
 }
 
 .desktopImage {
@@ -94,6 +112,9 @@
   display: flex;
   gap: 10px;
   z-index: 10;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45); /* keeps white dots visible on pale banners */
 }
 
 .dot {
@@ -113,11 +134,14 @@
   transform: scale(1.15);
 }
 
-@media (max-width: 1024px) {
-  .sliderContainer {
-    aspect-ratio: 16 / 5; /* slightly taller for tablets */
-    min-height: 200px;
-  }
+/* Upright tablets: a full-height banner would leave the wide pictures tiny. */
+@media (min-width: 769px) and (max-width: 1100px) and (orientation: portrait) {
+  .sliderContainer { height: 50vw; min-height: 380px; }
+}
+
+/* Touch screens swipe; arrows would sit on top of the offer text. */
+@media (hover: none) {
+  .arrowBtn { display: none; }
 }
 
 @media (max-width: 768px) {
@@ -130,19 +154,12 @@
   }
 
   .sliderContainer {
-    /* More portrait aspect ratio for mobile-optimized banners */
-    aspect-ratio: 1125 / 825; 
-    min-height: 250px;
+    /* Also clears the call / WhatsApp bar fixed to the bottom of phones. */
+    height: calc(100vh - 184px);
+    height: calc(100svh - 184px);
   }
 
-  .arrowBtn {
-    width: 32px;
-    height: 32px;
-    opacity: 1; /* Always show arrows on mobile */
-  }
-
-  .arrowLeft { left: 5px; }
-  .arrowRight { right: 5px; }
+  .arrowBtn { display: none; } /* swipe instead */
 
   .dotsWrapper {
     gap: 6px;
@@ -152,13 +169,5 @@
   .dot {
     width: 10px;
     height: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .sliderContainer {
-    /* Very standard portrait ratio for mobile e-comm hero banners */
-    aspect-ratio: 1125 / 825; 
-    min-height: 200px;
   }
 }

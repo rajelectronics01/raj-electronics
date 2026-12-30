@@ -3,6 +3,7 @@
 import styles from './FeaturedBrands.module.css';
 import { BRANDS } from '@/types';
 import Link from 'next/link';
+import AutoScroller from '@/components/ui/AutoScroller';
 
 const BRAND_LOGOS: Record<string, string> = {
     "Lloyd":      "/brands/lloyd.png",
@@ -30,7 +31,8 @@ export default function FeaturedBrands() {
             <div className="container">
                 <h2 className={styles.title}>Authorised Dealer for Top Brands</h2>
                 <p className={styles.subtitle}>We stock products from India's most trusted electronics manufacturers</p>
-                <div className={styles.grid}>
+            </div>
+                <AutoScroller label="Brands we sell" speed={30}>
                     {BRANDS.map(brand => (
                         <Link 
                             key={brand} 
@@ -48,8 +50,7 @@ export default function FeaturedBrands() {
                             )}
                         </Link>
                     ))}
-                </div>
-            </div>
+                </AutoScroller>
         </section>
     );
 }

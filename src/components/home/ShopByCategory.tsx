@@ -1,139 +1,55 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ShopByCategory.module.css';
-import productsData from '@/data/products.json';
-import { Product } from '@/types';
-
-// Cast the imported JSON to our Product type structure since we know it matches
-const products = productsData as unknown as Product[];
+import AutoScroller from '@/components/ui/AutoScroller';
+import { getProducts } from '@/lib/products';
+import { categorySlugFor, formatINR } from '@/lib/seo';
+import type { Product } from '@/types';
 
 const CATEGORIES = [
-    {
-        name: 'Air Conditioners',
-        slug: 'air-conditioners',
-        desc: 'Premium cooling solutions with energy efficiency',
-        fallbackImage: '/images/category/ac.jpg',
-        blendMode: true,
-        enhance: false,
-        coverImage: false,
-    },
-    {
-        name: 'Smart TVs',
-        slug: 'televisions',
-        desc: '4K & OLED displays with smart features',
-        fallbackImage: '/images/category/tv.jpg',
-        blendMode: true,
-        enhance: false,
-        coverImage: false,
-    },
-    {
-        name: 'Refrigerators',
-        slug: 'refrigerators',
-        desc: 'Double-door and side-by-side models',
-        fallbackImage: '/images/category/fridge.jpg',
-        blendMode: true,
-        enhance: false,
-        coverImage: false,
-    },
-    {
-        name: 'Washing Machines',
-        slug: 'washing-machines',
-        desc: 'Fully automatic with advanced features',
-        fallbackImage: '/images/category/washing-machine.jpg',
-        blendMode: true,
-        enhance: false,
-        coverImage: false,
-    },
-    {
-        name: 'Air Coolers',
-        slug: 'air-coolers',
-        desc: 'Efficient desert and personal air coolers',
-        fallbackImage: '/images/category/air-cooler-v2.png',
-        forceFallback: true,
-        blendMode: true,
-        enhance: true,
-        coverImage: false,
-    },
-    {
-        name: 'Water Dispensers',
-        slug: 'water-dispensers',
-        desc: 'Hot, cold, and normal water dispensing',
-        fallbackImage: '/images/category/water-dispenser-v2.png',
-        forceFallback: true,
-        blendMode: true,
-        enhance: true,
-        coverImage: false,
-    },
-    {
-        name: 'Chest Freezers',
-        slug: 'chest-freezers',
-        desc: 'Deep freezers for maximum storage',
-        fallbackImage: '/images/category/chest-freezer-v2.png',
-        forceFallback: true,
-        blendMode: false,
-        enhance: false,
-        coverImage: false,
-        fadeEdges: true,
-    },
-    {
-        name: 'Home Appliances',
-        slug: 'home-appliances',
-        desc: 'Mixers, microwaves, and everyday essentials',
-        fallbackImage: '/images/category/home-appliances-v2.png',
-        forceFallback: true,
-        blendMode: false,
-        enhance: false,
-        coverImage: true,
-        fadeEdges: false,
-    },
+    { name: 'Air Conditioners', slug: 'air-conditioners', desc: 'Split and inverter ACs', image: 'hero/ac-clean.png', tint: '#e8f0fd' },
+    { name: 'Smart TVs', slug: 'televisions', desc: '32 to 85 inch screens', image: 'hero/tv-clean.png', tint: '#fdeceb' },
+    { name: 'Air Coolers', slug: 'air-coolers', desc: 'Personal and desert coolers', image: 'category/air-cooler-v3.png', tint: '#e4f4f1' },
+    { name: 'Refrigerators', slug: 'refrigerators', desc: 'Single and double door', image: 'hero/fridge-clean.png', tint: '#edecfa' },
+    { name: 'Washing Machines', slug: 'washing-machines', desc: 'Semi and fully automatic', image: 'hero/washing-machine-clean.png', tint: '#e3f2fa' },
+    { name: 'Water Dispensers', slug: 'water-dispensers', desc: 'Hot, cold and normal', image: 'category/water-dispenser-v3.png', tint: '#faf0e2' },
+    { name: 'Chest Freezers', slug: 'chest-freezers', desc: 'For shops and restaurants', image: 'category/chest-freezer-v3.png', tint: '#e2f3f6' },
+    { name: 'Home Appliances', slug: 'home-appliances', desc: 'Stabilizers and essentials', image: 'category/appliances.jpg', tint: '#fbebf3' },
 ];
 
-export default function ShopByCategory() {
+export default async function ShopByCategory() {
+    let products: Product[] = [];
+    try {
+        products = await getProducts();
+    } catch (err) {
+        // The cards still work as links without their live prices.
+        console.error('ShopByCategory: could not load prices:', err);
+    }
+
     return (
         <section className={styles.section}>
-            <div className={styles.container}>
-                <h2 className={styles.title}>Shop By Category</h2>
-                <div className={styles.grid}>
-                    {CATEGORIES.map(cat => {
-                        // Find the first product that matches this category name exactly
-                        const firstProduct = products.find(p => p.category === cat.name || p.category.toLowerCase().replace(' ', '-') === cat.slug);
-                        // Serve the first product image directly through Next.js /_next/image proxy, using the fallback if no product exists or forced
-                        const displayImage = cat.forceFallback ? cat.fallbackImage : (firstProduct?.images?.[0] || cat.fallbackImage);
-
-                        const imageClasses = [
-                            styles.image,
-                            cat.blendMode ? styles.blendImage : '',
-                            cat.enhance ? styles.enhanceWhite : '',
-                            cat.coverImage ? styles.noPadding : '',
-                            (cat as any).fadeEdges ? styles.fadeEdges : ''
-                        ].filter(Boolean).join(' ');
-
-                        return (
-                            <Link key={cat.slug} href={`/category/${cat.slug}`} className={styles.card}>
-                                <div className={styles.imageWrapper}>
-                                    <div className={styles.gradientBg}></div>
-                                    <Image
-                                        src={displayImage}
-                                        alt={cat.name}
-                                        fill
-                                        style={{ objectFit: cat.coverImage ? 'cover' : 'contain' }}
-                                        className={imageClasses}
-                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                                    />
-                                </div>
-                                <div className={styles.content}>
-                                    <h3 className={styles.name}>{cat.name}</h3>
-                                    <p className={styles.desc}>{cat.desc}</p>
-                                    <div className={styles.exploreLink}>
-                                        Explore <span className={styles.arrowChevron}>›</span>
-                                    </div>
-                                </div>
-                            </Link>
-                        );
-                    })}
-                </div>
-            </div>
+            <h2 className={styles.title}>Shop by category</h2>
+            <AutoScroller label="Product categories" speed={50}>
+                {CATEGORIES.map((cat) => {
+                    const prices = products
+                        .filter((p) => p.inStock !== false && p.price > 0 && categorySlugFor(p.category) === cat.slug)
+                        .map((p) => p.price);
+                    return (
+                        <Link key={cat.slug} href={`/category/${cat.slug}`} className={styles.card} style={{ backgroundColor: cat.tint }}>
+                            <span className={styles.photo}>
+                                <Image src={`/images/${cat.image}`} alt="" fill sizes="280px" />
+                            </span>
+                            <span className={styles.content}>
+                                <span className={styles.name}>{cat.name}</span>
+                                <span className={styles.desc}>{cat.desc}</span>
+                                <span className={styles.price}>
+                                    {prices.length > 0 ? `From ${formatINR(Math.min(...prices))}` : 'Ask for models and prices'}
+                                </span>
+                            </span>
+                        </Link>
+                    );
+                })}
+            </AutoScroller>
         </section>
     );
 }
-

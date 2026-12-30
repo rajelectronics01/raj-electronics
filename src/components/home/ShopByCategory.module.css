@@ -1,187 +1,61 @@
 .section {
-    padding: 100px 0;
-    background-color: var(--secondary); /* Powder blue light background */
-}
-
-.container {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 5%;
+    padding: 64px 0 56px;
+    background: #f3f7ff;
+    overflow: hidden;
 }
 
 .title {
     text-align: center;
-    font-size: 2.5rem;
-    margin-bottom: 50px;
-    color: #0f172a;
-    font-weight: 800;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 40px;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1.2;
+    margin-bottom: 20px;
 }
 
 .card {
     display: flex;
     flex-direction: column;
-    background: #ffffff;
-    border-radius: 20px;
-    text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+    flex: none;
+    width: 280px;
+    margin-right: 20px;
+    border-radius: 18px;
     overflow: hidden;
-    height: 100%;
-    border: 1px solid rgba(0, 0, 0, 0.03);
+    color: var(--text-dark);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 30px -10px rgba(0, 100, 255, 0.1);
-}
+.photo { position: relative; display: block; height: 220px; overflow: hidden; }
+.photo img { object-fit: cover; transition: transform 0.5s ease; }
 
-.imageWrapper {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background-color: #ffffff;
-    /* light blue fallback removed */
-}
+.content { display: flex; flex-direction: column; padding: 18px 20px 20px; }
+.name { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+.desc { font-size: 0.95rem; color: var(--text-medium); }
 
-.gradientBg {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 60%, #ffffff 100%);
-    z-index: 0;
-}
-
-/* inner shadow to simulate the frame depth like in reference image */
-.imageWrapper::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.6);
-    pointer-events: none;
-    z-index: 10;
-}
-
-.image {
-    padding: 30px;
-    filter: drop-shadow(0 15px 15px rgba(0, 35, 102, 0.1));
-    transition: transform 0.4s ease;
-    z-index: 1;
-}
-
-.blendImage {
-    mix-blend-mode: darken;
-}
-
-.enhanceWhite {
-    /* Slightly boost brightness/contrast to clip off-white pixels to pure white so darken removes it perfectly */
-    filter: drop-shadow(0 15px 15px rgba(0, 35, 102, 0.1)) brightness(1.08) contrast(1.10);
-}
-
-.noPadding {
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover !important;
-}
-
-.fadeEdges {
-    /* 
-      Because object-fit: contain leaves transparent space on the sides for square images in a 4:3 container,
-      the actual image content starts at ~20% and ends at ~80%. 
-      This gradient correctly feathers from 15% through 28% to perfectly catch and fade the inner hard-white edges.
-    */
-    -webkit-mask-image: linear-gradient(to right, transparent 5%, transparent 15%, black 30%, black 70%, transparent 85%, transparent 95%);
-    mask-image: linear-gradient(to right, transparent 5%, transparent 15%, black 30%, black 70%, transparent 85%, transparent 95%);
-}
-
-.card:hover .image {
-    transform: scale(1.05);
-}
-
-.content {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    background-color: white;
-}
-
-.name {
-    font-weight: 800;
-    color: #1e293b;
-    font-size: 1.35rem;
-    margin: 0 0 10px 0;
-    line-height: 1.2;
-}
-
-.desc {
-    color: #64748b;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin: 0 0 20px 0;
-    flex-grow: 1;
-}
-
-.exploreLink {
-    display: flex;
-    align-items: center;
+.price {
+    align-self: flex-start;
+    margin-top: 12px;
     color: var(--primary);
-    /* Professional Navy */
     font-size: 1rem;
     font-weight: 700;
-    gap: 4px;
 }
 
-.arrowChevron {
-    font-size: 1.4rem;
-    line-height: 1;
-    transform: translateY(-1px);
-    transition: transform 0.2s ease;
-}
+.card:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
 
-.card:hover .arrowChevron {
-    transform: translateX(5px) translateY(-1px);
-}
-
-@media (max-width: 1024px) {
-    .grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-    }
+@media (hover: hover) {
+    .card:hover { transform: translateY(-6px); box-shadow: 0 14px 26px -14px rgba(15, 23, 42, 0.3); }
+    .card:hover .photo img { transform: scale(1.07); }
 }
 
 @media (max-width: 768px) {
-    .grid {
-        grid-template-columns: repeat(2, 1fr); /* Two in one row requested */
-        gap: 16px;
-    }
+    .section { padding: 44px 0 40px; }
+    .card { width: 210px; margin-right: 14px; border-radius: 14px; }
+    .photo { height: 160px; }
+    .content { padding: 14px 15px 16px; }
+    .name { font-size: 1.1rem; }
+    .desc { font-size: 0.85rem; }
+}
 
-    .container {
-        padding: 0 16px;
-    }
-
-    .name {
-        font-size: 1.15rem;
-    }
-
-    .desc {
-        display: none; /* Hide description on mobile for cleaner 2-column grid */
-    }
-
-    .imageWrapper {
-        aspect-ratio: 1 / 1; /* More boxy on mobile */
-    }
-
-    .image {
-        padding: 20px;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .card, .photo img { transition: none; }
+    .card:hover, .card:hover .photo img { transform: none; }
 }

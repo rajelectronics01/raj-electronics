@@ -1,8 +1,10 @@
+import { cache } from 'react';
 import { Product } from '@/types';
 import prisma from '@/lib/prisma';
 import { pickBannerProducts, type BannerFilter, type BannerProduct } from '@/lib/occasions';
 
-export async function getProducts(): Promise<Product[]> {
+// Cached per request: several homepage sections read the whole catalogue.
+export const getProducts = cache(async (): Promise<Product[]> => {
     const products = await prisma.product.findMany({
         orderBy: { createdAt: 'desc' }
     });
@@ -13,7 +15,7 @@ export async function getProducts(): Promise<Product[]> {
         originalPrice: p.originalPrice ?? undefined,
         isFeatured: (p as any).isFeatured || false
     })) as Product[];
-}
+});
 
 export async function getFeaturedProducts(): Promise<Product[]> {
     const products = await prisma.product.findMany({

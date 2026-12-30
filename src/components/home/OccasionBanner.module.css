@@ -37,6 +37,7 @@
             color-mix(in srgb, var(--occ-base) 88%, #000) 100%);
     color: var(--occ-ink);
     isolation: isolate;
+    container: banner / size;
     --occ-display: var(--font-dm), 'DM Sans', system-ui, sans-serif;
 }
 
@@ -1077,5 +1078,31 @@
     .cta,
     .arrow {
         transition: none;
+    }
+}
+
+/* ═══════════════════════ Full screen ═══════════════════════
+   The type above is sized for a short strip. On the homepage the banner fills
+   the first screen, so the whole composition is enlarged together. Keyed to
+   the banner's own height, so short previews in the admin are unaffected. */
+@media (min-width: 769px) {
+    @container banner (min-height: 520px) {
+        .inner { zoom: 1.4; }
+        .showcase { padding-left: clamp(66px, 7.6vw, 114px); }
+    }
+}
+
+@media (min-width: 1600px) {
+    @container banner (min-height: 780px) { .inner { zoom: 1.6; } }
+}
+
+@media (max-width: 768px) {
+    @container banner (min-height: 460px) {
+        .inner { zoom: 1.35; gap: 26px; }
+        .copy { gap: 11px; }
+        .subline, .banner:has(.logo) .subline { -webkit-line-clamp: 4; font-size: 0.8rem; }
+        .product { width: 18vw; }
+        .productLead { width: 22vw; }
+        .productPrice { font-size: 0.72rem; }
     }
 }

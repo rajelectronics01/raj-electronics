@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './Hero.module.css';
@@ -72,6 +72,17 @@ interface Slide {
     mobileImage?: string;
 }
 
+/** The picture's top and bottom edge colours, carried on to fill the screen. */
+function Extension({ src, className }: { src: string; className: string }) {
+    return (
+        <span className={`${styles.extension} ${className}`} aria-hidden="true">
+            {[styles.above, styles.below].map((half) => (
+                <span key={half} className={half}><Image src={src} alt="" width={384} height={112} sizes="384px" /></span>
+            ))}
+        </span>
+    );
+}
+
 export default function Hero({
     initialSlides,
     banners = [],
@@ -106,6 +117,15 @@ export default function Hero({
         setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
     }, [slides.length]);
 
+    // Phones have no arrows (they covered the banner's own button), so swipe.
+    const touchX = useRef<number | null>(null);
+    const onTouchEnd = (x: number) => {
+        const moved = touchX.current === null ? 0 : x - touchX.current;
+        touchX.current = null;
+        if (moved < -45) nextSlide();
+        else if (moved > 45) prevSlide();
+    };
+
     const prevSlide = () => {
         setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
     };
@@ -125,6 +145,8 @@ export default function Hero({
             className={styles.heroWrapper}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
+            onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
         >
             <div className={styles.sliderContainer}>
 
@@ -163,10 +185,17 @@ export default function Hero({
                                 <OccasionBanner occasion={slide.occasion} products={slide.products} />
                             ) : (
                                 <>
+                                    {/* Uploaded banners are wide strips with the offer printed on
+                                        them, so filling the screen by cropping would cut the words
+                                        off. The whole picture is shown, and its own top and bottom
+                                        edges are stretched to fill the rest of the screen. */}
+                                    <Extension src={slide.image!} className={slide.mobileImage ? styles.desktopImage : ''} />
+                                    {slide.mobileImage && <Extension src={slide.mobileImage} className={styles.mobileImage} />}
                                     <Image
                                         src={slide.image!}
                                         alt={slide.alt}
-                                        fill
+                                        width={1920}
+                                        height={562}
                                         className={`${styles.slideImage} ${slide.mobileImage ? styles.desktopImage : ''}`}
                                         priority={idx === 0}
                                         sizes="100vw"
@@ -175,7 +204,8 @@ export default function Hero({
                                         <Image
                                             src={slide.mobileImage!}
                                             alt={slide.alt}
-                                            fill
+                                            width={1125}
+                                            height={825}
                                             className={`${styles.slideImage} ${styles.mobileImage}`}
                                             priority={idx === 0}
                                             sizes="100vw"

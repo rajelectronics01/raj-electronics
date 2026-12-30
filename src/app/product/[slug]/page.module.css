@@ -1,5 +1,5 @@
 .page {
-  background: #fff;
+  background: linear-gradient(#dfe9ff, #fff 720px);
   padding-bottom: 96px;
   color: var(--text-dark);
 }
@@ -118,7 +118,7 @@
 .priceCard {
   padding: 22px;
   border-radius: 12px;
-  background: var(--secondary);
+  background: #fff;
   border: 1px solid var(--border);
 }
 
@@ -178,7 +178,7 @@
 .assurances strong { display: block; color: var(--text-dark); font-size: 14px; }
 
 /* Section links */
-.sectionNav { border-block: 1px solid var(--border); background: var(--secondary); }
+.sectionNav { background: var(--primary); }
 
 .sectionNav > div { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
 
@@ -187,10 +187,10 @@
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--text-medium);
+  color: #fff;
 }
 
-.sectionNav a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 6px; }
+.sectionNav a:hover { color: #fbbf24; text-decoration: underline; text-underline-offset: 6px; }
 
 /* Shared section styles */
 .section { padding-top: 60px; scroll-margin-top: 70px; }
@@ -212,7 +212,7 @@
 .highlights dd, .guide dd { color: var(--text-medium); }
 .guide { margin-bottom: 20px; }
 
-.bestFor { padding: 22px 24px; border-radius: 12px; background: #eff4ff; }
+.bestFor { padding: 22px 24px; border-radius: 12px; background: #fff3d1; }
 .bestFor h3 { font-size: 1.05rem; margin-bottom: 10px; }
 .bestFor ul { padding-left: 18px; }
 .bestFor li { color: var(--text-medium); margin-bottom: 8px; }

@@ -55,11 +55,11 @@ const STRIP_SIZE = 3;
  * and both read the viewport — so a preview squeezed into a box in this page
  * would show the wrong type size, and would show the desktop layout where the
  * phone one belongs. An iframe brings its own viewport, and CSS scales the
- * finished frame down to fit. The heights are the hero's own ratios at those
- * widths: 1920×500 and 1125×825.
+ * finished frame down to fit. The heights match the full-screen hero
+ * on a 900px laptop and an 844px phone.
  */
-const DESKTOP_FRAME = { width: 1440, height: 375 };
-const PHONE_FRAME = { width: 390, height: 286 };
+const DESKTOP_FRAME = { width: 1440, height: 784 };
+const PHONE_FRAME = { width: 390, height: 660 };
 
 /** `YYYY-MM-DD`, `days` from today in the shop's own timezone. */
 function isoInDays(days: number): string {
