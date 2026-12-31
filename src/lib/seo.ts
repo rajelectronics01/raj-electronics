@@ -162,6 +162,9 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
 
 export const CATEGORY_SLUGS = Object.keys(CATEGORY_SEO);
 
+export const PRICE_NOTE =
+    'Prices are indicative only and may not be accurate. Please contact the store to confirm before you buy.';
+
 export const formatINR = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 export const absoluteUrl = (path: string) =>

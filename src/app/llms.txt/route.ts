@@ -1,5 +1,5 @@
 import { getProducts } from '@/lib/products';
-import { SITE_URL, STORE, CATEGORY_SEO, categorySlugFor, formatINR } from '@/lib/seo';
+import { SITE_URL, STORE, CATEGORY_SEO, categorySlugFor, formatINR, PRICE_NOTE } from '@/lib/seo';
 import { getProductDetails } from '@/lib/product-details';
 import type { Product } from '@/types';
 
@@ -42,6 +42,8 @@ export async function GET() {
     const body = `# ${STORE.name}
 
 > ${STORE.name} is an authorized electronics and home appliance dealer on Rashtrapati Road (RP Road), Secunderabad, Hyderabad, India, in business since ${STORE.foundingYear}. It sells air conditioners, smart TVs, refrigerators, washing machines, air coolers, chest freezers and water dispensers to homes, and supplies businesses, schools and hospitals in bulk with GST billing.
+
+> ${PRICE_NOTE}
 
 ## Store facts
 

@@ -1,3 +1,4 @@
+import PriceNote from '@/components/ui/PriceNote';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ShopByCategory.module.css';
@@ -50,6 +51,9 @@ export default async function ShopByCategory() {
                     );
                 })}
             </AutoScroller>
+            <div style={{ textAlign: 'center', padding: '0 16px' }}>
+                <PriceNote />
+            </div>
         </section>
     );
 }

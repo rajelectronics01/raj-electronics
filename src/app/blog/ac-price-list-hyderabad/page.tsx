@@ -1,3 +1,4 @@
+import PriceNote from '@/components/ui/PriceNote';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { getProductsByCategory } from '@/lib/products';
@@ -80,6 +81,8 @@ export default async function AcPriceList() {
       <p style={{ marginBottom: '20px' }}>
         Below are the current prices of every split and inverter AC we stock, from lowest to highest. Prices change often with brand offers, so call {STORE.phoneDisplay} for today&apos;s best deal. Not sure what size you need? Read <Link href="/blog/which-ton-ac-for-my-room">which ton AC is right for your room</Link>.
       </p>
+
+      <PriceNote />
 
       {acs.length === 0 ? (
         <p>Prices are being updated. Please call {STORE.phoneDisplay} or <Link href="/category/air-conditioners">browse our ACs</Link>.</p>

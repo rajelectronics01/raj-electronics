@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const d = getProductDetails(product);
     const price = formatINR(product.price);
     const title = `${d.name} Price in Hyderabad | Raj Electronics`;
-    const description = `${d.name} at ${price}${d.discount > 0 ? ` (${d.discount}% off MRP)` : ''} from Raj Electronics, RP Road, Secunderabad. ${d.inStock ? 'In stock, with' : 'Call for availability.'} Hyderabad delivery and GST invoice. Call ${STORE.phoneDisplay}.`;
+    const description = `${d.name} at ${price}${d.discount > 0 ? ` (${d.discount}% off MRP)` : ''}, indicative price, confirm with store, from Raj Electronics, RP Road, Secunderabad. ${d.inStock ? 'In stock, with' : 'Call for availability.'} Hyderabad delivery and GST invoice. Call ${STORE.phoneDisplay}.`;
     const url = `${SITE_URL}/product/${slug}`;
     const image = product.images[0] ? absoluteUrl(product.images[0]) : undefined;
 

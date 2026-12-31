@@ -4,7 +4,6 @@ import FeaturedBrands from "@/components/home/FeaturedBrands";
 import DealsCarousel from "@/components/home/DealsCarousel";
 import StoreGallery from "@/components/home/StoreGallery";
 import ShopByCategory from "@/components/home/ShopByCategory";
-import HomeFinder from "@/components/home/HomeFinder";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import prisma from "@/lib/prisma";
 import { getActiveOccasion, pickBannerProducts, todayInIST, type Occasion } from "@/lib/occasions";
@@ -129,7 +128,6 @@ export default async function Home() {
       <Hero initialSlides={heroSlides} banners={banners} />
       <TrustBar />
       <ShopByCategory />
-      <HomeFinder />
       <DealsCarousel />
       <BulkOrdersSection />
       <FeaturedBrands />

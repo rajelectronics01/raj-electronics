@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { MapPinIcon, PhoneIcon } from '@/components/icons/Icons';
+import PriceNote from '@/components/ui/PriceNote';
 
 export default function Footer() {
     return (
@@ -78,6 +79,7 @@ export default function Footer() {
                 </div>
 
                 <div className={styles.copyright}>
+                    <PriceNote />
                     <p>&copy; {new Date().getFullYear()} Raj Electronics. All rights reserved.</p>
                 </div>
             </div>

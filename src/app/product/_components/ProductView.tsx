@@ -8,6 +8,7 @@ import { COMPARE_LABELS, displayName, getSpecs, type ProductDetails } from "@/li
 import type { Product } from "@/types";
 import ProductGallery from "./ProductGallery";
 import StickyBuyBar from "./StickyBuyBar";
+import PriceNote from '@/components/ui/PriceNote';
 
 interface Props {
   product: Product;
@@ -91,6 +92,7 @@ export default function ProductView({ product, details: d, similar }: Props) {
                   {d.inStock ? "In stock" : "Out of stock, call us for the next arrival"}
                 </strong>
               </p>
+              <PriceNote />
 
               {d.inStock && (
                 <div className={styles.actionRow}>
@@ -253,6 +255,7 @@ export default function ProductView({ product, details: d, similar }: Props) {
               <h2>More {d.categoryLabel.toLowerCase()} near this price</h2>
               <Link href={`/category/${d.categorySlug}`} className={styles.textLink}>View all</Link>
             </div>
+            <PriceNote />
             <div className={styles.related}>
               {similar.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>

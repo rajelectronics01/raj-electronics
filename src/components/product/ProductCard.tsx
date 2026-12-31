@@ -5,6 +5,7 @@ import styles from './ProductCard.module.css';
 import Button from '@/components/ui/Button';
 import { formatPrice } from '@/lib/utils';
 import ImageScrubber from './ImageScrubber';
+import PriceNote from '@/components/ui/PriceNote';
 
 interface ProductCardProps {
     product: Product;
@@ -56,6 +57,8 @@ export default function ProductCard({ product, priority }: ProductCardProps) {
                         </>
                     )}
                 </div>
+
+                <PriceNote />
 
                 <div className={styles.actionRow}>
                     <Button

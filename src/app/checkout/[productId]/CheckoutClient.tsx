@@ -1,5 +1,6 @@
 'use client';
 
+import PriceNote from '@/components/ui/PriceNote';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
@@ -285,6 +286,7 @@ export default function CheckoutPage({ product }: { product: any }) {
                 <div className="sum-line"><span>Shipping</span><span style={{color: '#10b981'}}>FREE</span></div>
                 <div className="sum-total"><span>Payable</span><span>₹{totalPrice.toLocaleString('en-IN')}</span></div>
               </div>
+              <PriceNote />
               <div className="trust-badges">
                 <div className="bdg"><CheckCircle2 size={16} color="#10b981"/> Authorized Dealer</div>
                 <div className="bdg"><ShieldCheck size={16} color="#3b82f6"/> 100% Secure</div>

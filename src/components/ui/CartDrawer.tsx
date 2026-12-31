@@ -1,5 +1,6 @@
 "use client";
 
+import PriceNote from '@/components/ui/PriceNote';
 import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -142,6 +143,7 @@ export default function CartDrawer() {
                 <span>₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
             </div>
+            <PriceNote />
             <button className={styles.checkoutBtn} onClick={handleCheckout}>
               Proceed to Checkout
             </button>

@@ -175,6 +175,12 @@ export default function OccasionBanner({
                 )}
             </div>
 
+            {products.length > 0 && (
+                <p style={{ position: 'absolute', right: 10, bottom: 4, margin: 0, fontSize: 10, opacity: 0.75, color: 'var(--occ-ink)', zIndex: 2 }}>
+                    Indicative prices. Please confirm with the store.
+                </p>
+            )}
+
             <div className={styles.brand} aria-hidden="true">
                 Raj Electronics
                 <span className={styles.brandSub}>RP Road, Secunderabad</span>

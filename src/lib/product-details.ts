@@ -6,7 +6,7 @@
 // from its own listing, so no product page is ever half empty.
 
 import { PRODUCT_CONTENT } from '@/data/product-content';
-import { STORE, Faq, categorySlugFor, formatINR, plainText } from '@/lib/seo';
+import { STORE, Faq, categorySlugFor, formatINR, plainText, PRICE_NOTE } from '@/lib/seo';
 import type { Product } from '@/types';
 
 export interface ProductDetails {
@@ -293,7 +293,7 @@ function buildFaqs(product: Product, d: Pick<ProductDetails, 'name' | 'specs' | 
     const faqs: Faq[] = [
         {
             q: `What is the price of the ${d.name} in Hyderabad?`,
-            a: `The ${d.name} is ${formatINR(product.price)} at Raj Electronics, Secunderabad${saving}. The price includes GST. Call ${STORE.phoneDisplay} to confirm today’s price.`,
+            a: `The ${d.name} is ${formatINR(product.price)} at Raj Electronics, Secunderabad${saving}. The price includes GST. ${PRICE_NOTE} Call ${STORE.phoneDisplay}.`,
         },
         ...curated,
         ...categoryFaqs(d.categorySlug, d.name, d.specs),
